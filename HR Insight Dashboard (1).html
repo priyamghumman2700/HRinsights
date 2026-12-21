@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HR Insight Dashboard</title>
+<meta name="claude:search" content="HR Insight is a prototype HR professional app dashboard. Users sign in as an HR manager, employee, recruiter or team manager, approve leave, review performance, read announcements and see survey findings from nine HR app users. Looks like a dark bento-grid HR dashboard with mood tracking, attendance charts, a heatmap and a leave calendar.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;800&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+:root{--ink:#17324D;--teal:#0E7C7B;--amber:#E3A008;--coral:#C2503A;--bg:#F5F7F8;--card:#fff;--muted:#5F6F7F;--line:#DDE3E8;--side:#17324D;--text:#1d2b38;--soft:#EEF3F6;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#DCE8F2;--teal:#3FB5B3;--amber:#F0B73A;--coral:#E27A64;--bg:#0F1A24;--card:#17242F;--muted:#9AABBA;--line:#2A3A48;--side:#0B141C;--text:#E5ECF2;--soft:#1E2E3B;color-scheme:dark}}
+:root[data-theme="dark"]{--ink:#DCE8F2;--teal:#3FB5B3;--amber:#F0B73A;--coral:#E27A64;--bg:#0F1A24;--card:#17242F;--muted:#9AABBA;--line:#2A3A48;--side:#0B141C;--text:#E5ECF2;--soft:#1E2E3B;color-scheme:dark}
+html,body{height:100%;margin:0}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font:16px/1.5 'Source Sans 3',system-ui,sans-serif}
+h1,h2,h3{font-family:Manrope,system-ui,sans-serif;color:var(--ink);margin:0 0 .4em;letter-spacing:-.01em}
+h1{font-size:1.7rem}h2{font-size:1.2rem}h3{font-size:1rem}
+#app{display:flex;min-height:100%}
+nav{width:230px;background:var(--side);color:#E8EEF3;padding:20px 14px;flex-shrink:0;position:sticky;top:0;align-self:flex-start;height:100vh}
+nav h2{color:#fff;font-size:1.3rem}nav .who{font-size:.9rem;color:#B9C7D3;margin-bottom:16px}
+nav button{display:block;width:100%;text-align:left;background:none;border:0;color:#E8EEF3;padding:10px 12px;border-radius:6px;font:inherit;cursor:pointer}
+nav button.on{background:var(--teal);color:#fff;font-weight:600}
+nav button:hover:not(.on){background:rgba(255,255,255,.1)}
+main{flex:1;padding:24px;max-width:1150px;min-width:0}
+button,input,select,textarea{font:inherit}
+.btn{background:var(--teal);color:#fff;border:0;border-radius:6px;padding:9px 16px;font-weight:600;cursor:pointer;min-height:42px}
+.btn.alt{background:var(--soft);color:var(--ink);border:1px solid var(--line)}.btn.bad{background:var(--coral)}
+.btn:focus-visible,nav button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--amber);outline-offset:1px}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--text);margin:4px 0 12px}
+label{font-size:.9rem;color:var(--muted)}
+.grid{display:grid;gap:14px;margin-bottom:14px}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
+.kpi{border-left:5px solid var(--teal)}.kpi.a{border-left-color:var(--amber)}.kpi.c{border-left-color:var(--coral)}.kpi.i{border-left-color:var(--ink)}
+.kpi b{display:block;font:800 1.8rem Manrope,sans-serif;color:var(--ink);line-height:1.1}.kpi span{color:var(--muted);font-size:.9rem}
+.bar{display:grid;grid-template-columns:minmax(110px,38%) 1fr 36px;gap:8px;align-items:center;margin:5px 0;font-size:.9rem}
+.bar i{display:block;height:16px;border-radius:3px;background:var(--teal)}.bar .t{background:var(--soft);border-radius:3px}
+.note{border-left:4px solid var(--amber);background:var(--soft);padding:10px 14px;border-radius:4px;font-size:.92rem;margin-bottom:14px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tag{padding:2px 10px;border-radius:99px;font-size:.78rem;font-weight:600;background:var(--soft);color:var(--ink)}
+.tag.Must{background:var(--teal);color:#fff}.tag.Should{background:var(--amber);color:#2b2000}
+table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+.scroll{overflow-x:auto}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}.tabs button{background:var(--card);border:1px solid var(--line);color:var(--ink);padding:8px 14px;border-radius:6px;cursor:pointer}.tabs button.on{background:var(--ink);color:var(--bg)}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.flow span.n{background:var(--soft);border:1px solid var(--line);padding:8px 12px;border-radius:8px;color:var(--ink)}.flow span.n.k{background:var(--teal);color:#fff;border-color:var(--teal)}.flow span.a{color:var(--muted)}
+#toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:6px;display:none;z-index:9}
+.login{max-width:430px;margin:6vh auto;padding:0 16px}
+.avatar{width:80px;height:80px;border-radius:50%;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font:800 1.7rem Manrope;margin:0 auto 8px}
+@media (max-width:820px){
+ #app{flex-direction:column}
+ nav{width:100%;height:auto;position:sticky;top:0;z-index:5;padding:10px 10px 8px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+ nav h2{margin:0 8px 0 0}nav .who{display:none}nav button{width:auto;padding:8px 10px;font-size:.88rem}
+ main{padding:14px}.g4,.g3{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}
+}
+@media (max-width:480px){.g4,.g3{grid-template-columns:1fr}.bar{grid-template-columns:minmax(90px,45%) 1fr 30px}}
+@media print{nav,#toast{display:none}body{background:#fff}}
+:root,:root:not([data-theme="light"]),:root[data-theme="dark"]{--ink:#F2F2F3;--teal:#2ED47A;--amber:#FFD93D;--coral:#FF5A2C;--violet:#8B7CF6;--vl:#B9B0FA;--bg:#121212;--card:#1B1B1D;--muted:#9A9AA1;--line:#2B2B2E;--side:#0C0C0D;--soft:#252528;--text:#DADADD;color-scheme:dark}
+body{background:radial-gradient(900px 500px at 70% -10%,#202026,var(--bg)) fixed}
+nav{border-right:1px solid var(--line)}nav button.on,.btn,.tag.Must{color:#06210F}.btn.bad{color:#fff}.btn.alt{color:var(--ink)}
+.card{border-radius:22px;background:linear-gradient(160deg,#202023,#18181a);border-color:#2a2a2e;padding:18px}
+.card.kpi,.card.kpi.a,.card.kpi.c,.card.kpi.i{border-left:1px solid #2a2a2e}
+input,select,textarea{border-radius:10px;background:#131315}
+.btn{border-radius:10px}.tabs button{border-radius:10px;background:#1B1B1D}
+.bento{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.s2{grid-column:span 2}.s3{grid-column:span 3}.s4{grid-column:span 4}
+.wh{display:flex;justify-content:space-between;align-items:center;font:600 1.02rem Manrope,sans-serif;color:var(--ink);margin-bottom:12px}.wh small{color:var(--muted);font:400 .85rem 'Source Sans 3'}.gr{color:var(--muted);margin-right:8px;letter-spacing:-3px}
+.tile{display:flex;flex-direction:column;justify-content:space-between;min-height:150px}.tile .ic{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#0b0b0b}.tile b{font:600 2.6rem Manrope,sans-serif;color:var(--ink);line-height:1}.tile span{color:var(--muted)}
+.track{display:flex;gap:6px;margin-bottom:10px}.track i{flex:1;height:6px;border-radius:3px;background:var(--line)}.track i.on{background:var(--coral)}
+.faces{display:flex;justify-content:space-between;gap:4px}.faces button{background:none;border:1px solid transparent;border-radius:12px;color:var(--muted);padding:6px 4px;cursor:pointer;flex:1;font-size:.82rem}.faces button span{display:block;font-size:1.5rem}.faces button.on{color:var(--ink);border-color:var(--coral);background:var(--soft)}.faces button:focus-visible{outline:3px solid var(--amber)}
+.wkc{display:flex;gap:10px;align-items:flex-end;height:170px}.wk{flex:1;display:flex;flex-direction:column;align-items:center;height:100%}.pair{flex:1;display:flex;gap:5px;align-items:flex-end;width:100%;justify-content:center}.pair i{width:34%;max-width:30px;border-radius:7px 7px 4px 4px;display:block;position:relative}.wk span{color:var(--muted);font-size:.85rem;margin-top:6px}
+.lg{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:.88rem;margin-top:10px}.lg u{text-decoration:none}.lg u:before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:6px}
+.insight{border:1px dashed var(--line);border-radius:12px;padding:10px 12px;color:var(--muted);font-size:.9rem;margin-top:12px;background:#151517}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:4px}.heat i{display:block;aspect-ratio:1;border-radius:3px}
+.seg{display:flex;gap:6px;margin:12px 0}.seg i{display:block;height:12px;border-radius:6px}
+.promo{background:var(--coral);color:#fff;display:flex;flex-direction:column;justify-content:space-between;min-height:150px;border:0}.promo h2{color:#fff;font-weight:600;font-size:1.25rem}.promo button{align-self:flex-end;width:44px;height:44px;border-radius:10px;border:0;background:rgba(255,255,255,.25);color:#fff;font-size:1.2rem;cursor:pointer}
+.cal{display:grid;grid-template-columns:150px repeat(5,minmax(110px,1fr));min-width:760px;align-items:center}.cal>*{padding:8px 6px}.cal .h{color:var(--muted);font-size:.78rem;border-bottom:1px solid var(--line)}.cal .nm{display:flex;align-items:center;gap:8px;color:var(--ink);grid-column:1}.cal .nm em{width:28px;height:28px;border-radius:50%;background:var(--violet);color:#111;font:700 .72rem Manrope;display:flex;align-items:center;justify-content:center;font-style:normal}
+.pill{background:#26262a;border:1px solid #333;border-radius:12px;display:flex;gap:8px;align-items:center;font-size:.82rem;color:var(--ink);padding:6px 8px;grid-row:auto}.pill i{width:26px;height:26px;border-radius:8px;flex-shrink:0;display:block}
+@media (max-width:820px){.bento{grid-template-columns:repeat(2,1fr)}.s3,.s4{grid-column:span 2}}
+@media (max-width:560px){.bento{grid-template-columns:1fr}.s2,.s3,.s4{grid-column:auto}.tile{min-height:120px}}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="toast" role="status"></div>
+<script>
+"use strict";
+/* ---------- DATA (employee data is sample data; survey data is from CA 1, n = 9) ---------- */
+let seed=2026;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;const ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+const FIRST="Aarav Diya Kabir Meera Rohan Sana Vikram Ishita Neha Arnav Pooja Karan Tara Yash Riya Dev Anika Manav Zoya Harsh Kiran Lata Omar Sneha".split(" ");
+const LAST="Sharma Verma Mehta Singh Nair Gupta Khan Iyer".split(" "),DEPT=["HR","Marketing","Engineering","Sales","Finance","Operations"],ROLE=["Executive","Senior Executive","Manager","Analyst"];
+const EMP=FIRST.map((f,i)=>({id:"E"+(100+i),name:f+" "+LAST[ri(0,7)],dept:DEPT[ri(0,5)],role:ROLE[ri(0,3)],att:ri(86,99),rating:+(2.9+rnd()*1.9).toFixed(1),leave:ri(2,18),year:ri(2020,2026),email:f.toLowerCase()+"@example.com"}));
+EMP[0].name="Priya Sharma";EMP[1].name="Rahul Verma";EMP[2].name="Ananya Mehta";EMP[3].name="Arjun Singh";
+const TREND=Array.from({length:12},()=>+(90+rnd()*7).toFixed(1));
+const ACCESS={"HR Manager":["Dashboard","Employee profile","Performance review","Communication","Research insights","Roadmap and flow"],"Team Manager":["Dashboard","Employee profile","Performance review","Communication"],"Recruiter":["Dashboard","Employee profile","Communication"],"Employee":["Dashboard","Employee profile","Performance review","Communication"]};
+const SURVEY=[["Reduces manual work",4.33],["Self-service features",4.22],["Reliable and fast",4.22],["Essential features",4.11],["HR-employee communication",4.11],["Easy to navigate",4.0],["Would recommend",3.89],["Security",3.89],["Timely notifications",3.78],["Mobile functionality",3.78],["Overall satisfaction",3.78],["Visually appealing",3.78],["Clear instructions and help",3.44],["Reporting insights",3.44],["Integration with other systems",3.0]];
+const WANT=[["Reports / analytics",6],["Reminders / notifications",6],["Unified dashboard",5],["Smart calendar",5],["Document management",5],["Self-service portal",4],["Mobile app",4],["AI chatbot",4],["Leave / attendance / shift",4],["Integrations",3],["Performance tracking",3]];
+const AIC=[["Privacy / security",7],["Incorrect AI output",6],["Lack of human review",3],["Bias / unfairness",2],["Lack of transparency",2],["Difficulty trusting AI",2],["Over-dependence",1]];
+const MAP=[["Integration scored 3.00; 4 of 9 disagreed","Priya (HR Manager)","System integration","Must"],["Only 3 of 9 found help clear","Rahul (Employee)","Helpdesk and FAQ assistant","Must"],["7 raised privacy / security concerns","Priya, Rahul","Secure login, role-based access","Must"],["5 asked for document management","Ananya (Recruiter)","Digital joining forms, e-signature","Must"],["6 asked for reminders","Rahul, Arjun","Automated notifications","Should"],["Reporting scored 3.44; 6 asked for reports","Priya","Attendance and exportable reports","Should"],["6 worried about wrong AI output","Priya, Rahul","AI support with human oversight","Could"]];
+const MOSCOW=Object.entries({"Employee onboarding":"Digital joining forms:Must,Document upload and e-signature:Must,Onboarding task checklist:Should,Welcome and orientation schedule:Could","Performance management":"Goal setting:Should,Periodic performance reviews:Should,360-degree feedback:Could,Performance dashboards:Could","Time and attendance":"Mobile check-in / check-out:Should,Leave requests and approvals:Must,Shift scheduling:Should,Holiday and attendance calendar:Should","Benefits":"Benefits enrolment:Should,Policy documents:Should,Claim tracking:Could,Payslip and tax document access:Must","Employee self-service":"Profile management:Must,Payslip downloads:Must,Request tracking:Should,Personal document access:Must","Communication":"Company announcements:Should,HR helpdesk and FAQ assistant:Must,Automated notifications:Should,Employee chat:Could","Reporting":"Attendance reports:Should,Exportable reports:Should,Attrition dashboards:Could,Employee satisfaction reports:Could","Other":"Strong security and data protection:Must,System integration:Must,Simple navigation and user guidance:Must,AI-assisted support with human oversight:Could"}).flatMap(([m,s])=>s.split(",").map(x=>{const[f,p]=x.split(":");return{m,f,p}}));
+const FAQ={leave:"Apply under Dashboard, Apply for leave. Your manager is notified and you can track the status.",payslip:"Open Employee profile, Documents. Payslips for recent months are listed there.",policy:"Policies are listed under Employee profile, Documents.",attendance:"Use Check in on the Dashboard. Corrections go to your manager.",insurance:"Open enrolment closes on 31 December. See Announcements.",salary:"Salary queries go to payroll. Send a ticket below and a person will reply."};
+
+/* ---------- STATE ---------- */
+const S={users:{priya:["hr@2026","Priya Sharma","HR Manager","E100"],rahul:["hr@2026","Rahul Verma","Employee","E101"],ananya:["hr@2026","Ananya Mehta","Recruiter","E102"],arjun:["hr@2026","Arjun Singh","Team Manager","E103"]},
+user:null,page:"Dashboard",tab:{},sel:"E100",filter:"All",
+reqs:[{who:"Rahul Verma",type:"Casual leave",dates:"18-19 Dec",st:"Pending"},{who:"Sneha Iyer",type:"Sick leave",dates:"16 Dec",st:"Pending"},{who:"Kabir Khan",type:"Earned leave",dates:"22-26 Dec",st:"Pending"},{who:"Meera Nair",type:"Casual leave",dates:"20 Dec",st:"Approved"}],
+news:[["Year-end holiday schedule","Offices close from 25 to 27 December. Apply for leave before 20 December.","HR Team","15 Dec"],["Health insurance enrolment","Open enrolment closes on 31 December. Review plans under Benefits.","HR Team","12 Dec"],["Pulse survey","Share how your quarter went. It takes two minutes and is anonymous.","HR Team","09 Dec"]],
+goals:{"Complete onboarding module":80,"Reduce HR query turnaround":55,"Launch employee pulse survey":30},reviews:[],answer:null,err:""};
+
+/* ---------- HELPERS ---------- */
+const $=s=>document.querySelector(s),v=id=>document.getElementById(id).value;
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const toast=m=>{const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",2400)};
+const kpi=(n,l,c="")=>`<div class="card kpi ${c}"><b>${n}</b><span>${l}</span></div>`;
+const bars=(d,max,col)=>d.map(([l,n])=>`<div class="bar"><span>${esc(l)}</span><div class="t"><i style="width:${n/max*100}%;${col?"background:"+col(n):""}"></i></div><b>${n}</b></div>`).join("");
+const tabs=(k,names)=>{const t=S.tab[k]||names[0];return `<div class="tabs" role="tablist">${names.map(n=>`<button role="tab" class="${n==t?"on":""}" data-act="tab" data-k="${k}" data-v="${n}">${n}</button>`).join("")}</div>`};
+const tab=(k,names)=>S.tab[k]||names[0];
+const mine=()=>EMP.find(e=>e.id==S.user.emp)||EMP[0];
+function line(vals){const W=520,H=190,p=28,mn=85,mx=100,x=i=>p+i*(W-2*p)/(vals.length-1),y=n=>H-p-(n-mn)/(mx-mn)*(H-2*p);
+ return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Attendance trend, last 12 weeks"><g stroke="var(--line)">${[85,90,95,100].map(n=>`<line x1="${p}" x2="${W-p}" y1="${y(n)}" y2="${y(n)}"/>`).join("")}</g><g fill="var(--muted)" font-size="10">${[85,90,95,100].map(n=>`<text x="2" y="${y(n)+3}">${n}%</text>`).join("")}</g><polyline fill="none" stroke="var(--teal)" stroke-width="2.5" points="${vals.map((n,i)=>x(i)+","+y(n)).join(" ")}"/>${vals.map((n,i)=>`<circle cx="${x(i)}" cy="${y(n)}" r="3.5" fill="var(--teal)"/>`).join("")}</svg>`}
+
+/* ---------- BENTO WIDGETS ---------- */
+S.mood=3;
+const HEAT=Array.from({length:7*20},()=>ri(0,4)),HC=["#2a2a2c","#17513a","#1f8f58","#2ED47A","#A5F5C8"];
+const WK=[["Mon",22,2],["Tue",23,1],["Wed",21,3],["Thu",22,2],["Fri",21,3]];
+const LEAVE=[[4,"Vacation","var(--teal)",1,2],[5,"Sick leave","var(--coral)",2,1],[6,"Unpaid leave","var(--amber)",3,2],[7,"Vacation","var(--teal)",4,2],[8,"Sick leave","var(--coral)",1,1]];
+const ico=p=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${p}</svg>`;
+const PERSON='<circle cx="10" cy="8" r="4"/><path d="M2 21c0-4 3.5-6 8-6s8 2 8 6"/>';
+function moodBody(){const f=["😣","😕","🙂","😊","😄"],l=["Terrible","Bad","Okay","Good","Great"];
+ return `<p style="color:var(--muted);margin:0 0 14px">Share how you are feeling today to help us create a better workplace for everyone.</p><div class="track" aria-hidden="true">${f.map((_,i)=>`<i class="${i<=S.mood?"on":""}"></i>`).join("")}</div><div class="faces">${f.map((e,i)=>`<button data-act="mood" data-v="${i}" aria-pressed="${i==S.mood}" class="${i==S.mood?"on":""}"><span>${e}</span>${l[i]}</button>`).join("")}</div>`}
+function bento(){const r=S.user.role,me=S.user.name,pend=S.reqs.filter(x=>x.st=="Pending"),hires=EMP.filter(e=>e.year>=2026).length,w=WK.reduce((a,b)=>b[2]>a[2]?b:a),ot=Math.round(WK.reduce((a,b)=>a+b[1],0)/WK.length/EMP.length*100),days=["14 Mon","15 Tue","16 Wed","17 Thu","18 Fri"],gr=`<span class="gr" aria-hidden="true">&#8942;&#8942;</span>`;
+ return `<h1>Dashboard</h1><p style="color:var(--muted)">Signed in as ${esc(me)}, ${r}.</p><div class="bento">
+ <div class="card s2"><div class="wh"><span>${gr}Mood tracking</span></div>${moodBody()}</div>
+ <div class="card tile"><div class="ic" style="background:var(--teal)">${ico(PERSON)}</div><span>Active employees</span><b>${EMP.length}</b></div>
+ <div class="card tile"><div class="ic" style="background:var(--amber)">${ico(PERSON+'<path d="M21 8v6M18 11h6"/>')}</div><span>New hires this year</span><b>${hires}</b></div>
+ <div class="card s2"><div class="wh"><span>${gr}Attendance report</span><small>This week</small></div><div class="wkc">${WK.map(d=>`<div class="wk"><div class="pair"><i title="On time: ${d[1]}" style="height:${d[1]/EMP.length*100}%;background:linear-gradient(var(--vl),var(--violet))"></i><i title="Late: ${d[2]}" style="height:${d[2]/EMP.length*100}%;background:var(--coral)"></i></div><span>${d[0]}</span></div>`).join("")}</div><div class="lg"><u style="--c:var(--violet)">On time</u><u style="--c:var(--coral)">Late</u></div><div class="insight">About ${ot}% of employees arrive on time. ${w[0]} has the most late arrivals (${w[2]}).</div></div>
+ <div class="card s2"><div class="wh"><span>${gr}Attendance heatmap</span><small>Last 20 weeks</small></div><div class="heat" role="img" aria-label="Attendance heatmap, darker means fewer people present">${HEAT.map(n=>`<i style="background:${HC[n]}"></i>`).join("")}</div><div class="lg"><u style="--c:#2a2a2c">Low</u><u style="--c:#2ED47A">High</u></div></div>
+ <div class="card s3"><div class="wh"><span>${gr}Time activity</span><small>Team average, this week</small></div><div style="color:var(--ink);font-size:1.1rem">Total time worked</div><div style="color:var(--muted)">38 hours 20 minutes</div><div class="seg"><i style="flex:62;background:var(--violet)"></i><i style="flex:14;background:var(--teal)"></i><i style="flex:24;background:var(--coral)"></i></div><div class="lg"><u style="--c:var(--violet)">Active time</u><u style="--c:var(--teal)">Pause time</u><u style="--c:var(--coral)">Extra time</u></div></div>
+ <div class="card promo"><h2>Discover a smarter way to support your team</h2><button data-act="go" data-v="${r=="HR Manager"?"Research insights":"Communication"}" aria-label="Open">&#8599;</button></div>
+ <div class="card s2"><div class="wh"><span>${gr}Requests waiting</span><small>${pend.length} open</small></div>${pend.length?pend.map(q=>`<div class="row"><span><b>${esc(q.who)}</b><br><small style="color:var(--muted)">${q.type}, ${q.dates}</small></span><span><button class="btn" data-act="req" data-i="${S.reqs.indexOf(q)}" data-v="Approved">Approve</button> <button class="btn bad" data-act="req" data-i="${S.reqs.indexOf(q)}" data-v="Declined">Decline</button></span></div>`).join(""):"<p style='color:var(--muted)'>No requests waiting. New leave requests will appear here.</p>"}</div>
+ <div class="card s2"><div class="wh"><span>${gr}Assigned tasks</span><small>Today</small></div>${pend.length?`<div class="row"><span>Review ${pend.length} leave request${pend.length>1?"s":""}</span><span class="tag">Due today</span></div>`:""}<div class="row"><span>Post the year-end holiday notice</span><span class="tag">Done</span></div><div class="row"><span>Check the pulse survey results</span><span class="tag">Friday</span></div></div>
+ ${r=="Recruiter"?`<div class="card s4"><div class="wh"><span>${gr}Hiring pipeline</span></div>${bars([["Applied",48],["Screened",30],["Interview",16],["Offer",6],["Joined",4]],48,()=>"var(--violet)")}</div>`:""}
+ <div class="card s4 scroll"><div class="wh"><span>${gr}Calendar</span><small>14-18 December 2026</small></div><div class="cal"><div class="h">EMPLOYEES</div>${days.map(d=>`<div class="h">${d}</div>`).join("")}${LEAVE.map(([i,t,c,s,n],k)=>`<div class="nm" style="grid-row:${k+2}"><em>${EMP[i].name.split(" ").map(x=>x[0]).join("")}</em>${esc(EMP[i].name)}</div><div class="pill" style="grid-row:${k+2};grid-column:${s+1} / span ${n}"><i style="background:${c}"></i>${t}</div>`).join("")}</div></div>
+ </div>`}
+
+/* ---------- SCREENS ---------- */
+function login(){const t=tab("auth",["Sign in","Create account"]);
+ return `<div class="login"><h1 style="font-size:2.2rem">HR Insight</h1><p style="color:var(--muted);margin-top:0">One place for HR work, employee requests and company updates.</p>${tabs("auth",["Sign in","Create account"])}<div class="card">${t=="Sign in"?
+ `<label for="u">Username</label><input id="u" autocomplete="username" placeholder="e.g. priya"><label for="p">Password</label><input id="p" type="password" autocomplete="current-password"><button class="btn" style="width:100%" data-act="login">Sign in</button>${S.err?`<p style="color:var(--coral)" role="alert">${S.err}</p>`:""}<div class="note" style="margin:14px 0 0"><b>Demo accounts</b> (password hr@2026): priya (HR Manager), rahul (Employee), ananya (Recruiter), arjun (Team Manager).</div>`:
+ `<label for="rn">Full name</label><input id="rn"><label for="ru">Choose a username</label><input id="ru"><label for="rr">Your role</label><select id="rr">${Object.keys(ACCESS).map(r=>`<option>${r}</option>`).join("")}</select><label for="r1">Password (8+ characters)</label><input id="r1" type="password"><label for="r2">Confirm password</label><input id="r2" type="password"><label><input id="ra" type="checkbox" style="width:auto;margin-right:6px">I agree my data is used only for HR purposes.</label><br><br><button class="btn" style="width:100%" data-act="register">Create account</button>${S.err?`<p style="color:var(--coral)" role="alert">${S.err}</p>`:""}`}</div></div>`}
+
+function dashboard(){const r=S.user.role,me=S.user.name,pend=S.reqs.filter(x=>x.st=="Pending");
+ if(r!="Employee"){return bento();const dc=DEPT.map(d=>[d,EMP.filter(e=>e.dept==d).length]);
+  return `<h1>Dashboard</h1><p style="color:var(--muted)">Signed in as ${esc(me)}, ${r}.</p><div class="grid g4">${kpi(EMP.length,"Employees")}${kpi((EMP.reduce((a,e)=>a+e.att,0)/EMP.length).toFixed(1)+"%","Average attendance")}${kpi(pend.length,"Requests waiting for you","a")}${kpi((EMP.reduce((a,e)=>a+e.rating,0)/EMP.length).toFixed(1)+" / 5","Average performance rating","i")}</div>
+  <div class="grid g2"><div class="card"><h3>Attendance, last 12 weeks</h3>${line(TREND)}</div><div class="card"><h3>Headcount by department</h3>${bars(dc,Math.max(...dc.map(x=>x[1])),()=>"var(--ink)")}</div></div>
+  <div class="card"><h2>Requests waiting for approval</h2>${pend.length?pend.map(q=>`<div class="row"><span><b>${esc(q.who)}</b>, ${q.type}, ${q.dates}</span><span><button class="btn" data-act="req" data-i="${S.reqs.indexOf(q)}" data-v="Approved">Approve</button> <button class="btn bad" data-act="req" data-i="${S.reqs.indexOf(q)}" data-v="Declined">Decline</button></span></div>`).join(""):"<p>Nothing waiting. New leave requests will appear here.</p>"}</div>
+  ${r=="Recruiter"?`<div class="card" style="margin-top:14px"><h3>Hiring pipeline</h3>${bars([["Applied",48],["Screened",30],["Interview",16],["Offer",6],["Joined",4]],48)}</div>`:""}`}
+ const m=mine(),my=S.reqs.filter(x=>x.who==me);
+ return `<h1>Dashboard</h1><div class="grid g3">${kpi(m.leave+" days","Leave balance")}${kpi(m.att+"%","Your attendance","i")}${kpi(my.length,"Your requests","a")}</div>
+ <div class="grid g2"><div class="card"><h2>Today</h2><button class="btn" data-act="checkin">Check in</button><h3 style="margin-top:20px">Mood tracking</h3>${moodBody()}</div><div class="card"><h2>Apply for leave</h2><label for="lt">Leave type</label><select id="lt"><option>Casual leave</option><option>Sick leave</option><option>Earned leave</option></select><label for="ld">Dates</label><input id="ld" type="text" placeholder="e.g. 24-26 Dec"><button class="btn" data-act="leave">Send request</button></div></div>
+ <div class="card"><h2>My requests</h2>${my.length?my.map(q=>`<div class="row"><span>${q.type}, ${q.dates}</span><span class="tag">${q.st}</span></div>`).join(""):"<p>No requests yet. Apply for leave above.</p>"}</div>`}
+
+function profile(){const mgr=S.user.role!="Employee",e=mgr?EMP.find(x=>x.id==S.sel):mine(),t=tab("prof",["Personal details","Documents"]);
+ return `<h1>Employee profile</h1>${mgr?`<label for="se">Employee</label><select id="se" data-act="sel">${EMP.map(x=>`<option value="${x.id}" ${x.id==e.id?"selected":""}>${esc(x.name)} (${x.id})</option>`).join("")}</select>`:""}
+ <div class="grid" style="grid-template-columns:minmax(200px,1fr) 2fr"><div class="card" style="text-align:center"><div class="avatar">${e.name.split(" ").map(w=>w[0]).slice(0,2).join("")}</div><h2>${esc(e.name)}</h2><div style="color:var(--muted)">${e.role}, ${e.dept}<br>ID ${e.id}, joined ${e.year}</div><p class="kpi card" style="margin:12px 0 0"><b>${e.leave} days</b><span>Leave balance</span></p></div>
+ <div class="card">${tabs("prof",["Personal details","Documents"])}${t=="Personal details"?`<label for="pe">Email</label><input id="pe" value="${e.email}"><label for="pa">Address</label><textarea id="pa" rows="2"></textarea><label for="pc">Emergency contact</label><input id="pc"><button class="btn" data-act="save">Save changes</button>`:`<p style="color:var(--muted)">Payslips are visible to the employee and HR only.</p>${["November 2026","October 2026","September 2026"].map(m=>`<div class="row"><span>Payslip, ${m}</span><button class="btn alt" data-act="slip" data-v="${m}">View</button></div>`).join("")}<p><b>Policies:</b> Leave policy, Code of conduct, Insurance guide</p>`}</div></div>`}
+
+function performance(){const mgr=["HR Manager","Team Manager"].includes(S.user.role),t=tab("perf",mgr?["My goals","Write a review","Team ratings"]:["My goals","Team ratings"]),avg=Math.round(Object.values(S.goals).reduce((a,b)=>a+b,0)/3);
+ let b="";
+ if(t=="My goals")b=`<div class="card"><p style="color:var(--muted)">Move a slider to update progress. Your manager sees the change.</p>${Object.keys(S.goals).map((g,i)=>`<label for="g${i}">${g}: <b id="gv${i}">${S.goals[g]}%</b></label><input id="g${i}" type="range" min="0" max="100" value="${S.goals[g]}" data-act="goal" data-g="${g}" data-i="${i}">`).join("")}<p><b>Overall progress: <span id="gavg">${avg}</span>%</b></p></div>`;
+ else if(t=="Write a review")b=`<div class="card"><label for="rw">Employee</label><select id="rw">${EMP.map(e=>`<option>${esc(e.name)}</option>`).join("")}</select><label for="rp">Review period</label><select id="rp"><option>Q4 2026</option><option>Mid-year 2026</option><option>Annual 2026</option></select>${["Quality of work","Teamwork","Communication","Ownership","Learning"].map((c,i)=>`<label for="c${i}">${c} (1-5)</label><select id="c${i}">${[1,2,3,4,5].map(n=>`<option ${n==3?"selected":""}>${n}</option>`).join("")}</select>`).join("")}<label for="rf">Feedback</label><textarea id="rf" rows="3" placeholder="What went well, what to improve"></textarea><button class="btn" data-act="review">Submit review</button></div>${S.reviews.length?`<div class="card scroll" style="margin-top:14px"><table><tr><th>Employee</th><th>Period</th><th>Overall</th><th>Feedback</th></tr>${S.reviews.map(x=>`<tr><td>${esc(x[0])}</td><td>${x[1]}</td><td>${x[2]}</td><td>${esc(x[3])}</td></tr>`).join("")}</table></div>`:""}`;
+ else b=`<div class="card"><h3>Latest rating by employee (sample data)</h3>${bars([...EMP].sort((a,b)=>a.rating-b.rating).map(e=>[e.name,e.rating]),5,n=>n<3.5?"var(--coral)":n<4.2?"var(--amber)":"var(--teal)")}</div>`;
+ return `<h1>Performance review</h1>${tabs("perf",mgr?["My goals","Write a review","Team ratings"]:["My goals","Team ratings"])}${b}`}
+
+function comms(){const t=tab("comm",["Announcements","Help desk","Notifications"]);let b="";
+ if(t=="Announcements")b=(S.user.role=="HR Manager"?`<div class="card" style="margin-bottom:14px"><h3>Post an announcement</h3><label for="nh">Headline</label><input id="nh"><label for="nm">Message</label><textarea id="nm" rows="2"></textarea><button class="btn" data-act="post">Publish</button></div>`:"")+S.news.map(n=>`<div class="card" style="margin-bottom:12px"><b>${esc(n[0])}</b><div style="color:var(--muted);font-size:.85rem">${esc(n[2])}, ${n[3]}</div><p style="margin:6px 0 0">${esc(n[1])}</p></div>`).join("");
+ else if(t=="Help desk")b=`<div class="card"><label for="q">Ask about leave, payslips, policies, attendance or insurance</label><input id="q" placeholder="How do I download my payslip?"><button class="btn" data-act="ask">Find answer</button>${S.answer?`<div class="note" style="margin-top:12px">${S.answer}</div>`:""}<div class="note" style="margin-top:12px">The assistant only suggests FAQ answers. Decisions on pay, performance or hiring are always made by a person.</div><h3>Still stuck?</h3><label for="tt">Describe the problem</label><textarea id="tt" rows="2"></textarea><button class="btn alt" data-act="ticket">Send to HR</button></div>`;
+ else b=[["3 leave requests are waiting for approval","Today"],["Your November payslip is ready","2 days ago"],["Pulse survey closes on Friday","3 days ago"],["Your leave on 20 Dec was approved","5 days ago"]].map(n=>`<div class="card row" style="margin-bottom:8px"><span>${n[0]}</span><span style="color:var(--muted)">${n[1]}</span></div>`).join("");
+ return `<h1>Communication</h1>${tabs("comm",["Announcements","Help desk","Notifications"])}${b}`}
+
+function insights(){return `<h1>Research insights</h1><div class="note"><b>Read with care:</b> the questionnaire had only 9 responses from 4 organisations, chosen by convenience. The figures show a pattern in this group and cannot be generalised to all organisations.</div>
+ <div class="grid g4">${kpi(9,"Survey responses")}${kpi("3.00 / 5","Lowest: integration","c")}${kpi("4.33 / 5","Highest: reduces manual work")}${kpi("8 of 9","OK with AI if a human reviews","i")}</div>
+ <div class="card" style="margin-bottom:14px"><h3>How respondents rate their current HR app (mean out of 5)</h3>${bars([...SURVEY].reverse().map(x=>x).reverse(),5,n=>n<3.5?"var(--coral)":"var(--teal)")}</div>
+ <div class="grid g2"><div class="card"><h3>Features wanted in a new app (Q25)</h3>${bars(WANT,9,()=>"var(--violet)")}</div><div class="card"><h3>Concerns about AI in HR (Q22)</h3>${bars(AIC,9,()=>"var(--amber)")}</div></div>
+ <div class="card scroll"><h3>From finding to feature</h3><table><tr><th>Survey finding</th><th>Persona</th><th>Feature</th><th>Priority</th></tr>${MAP.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td><span class="tag ${r[3]}">${r[3]}</span></td></tr>`).join("")}</table></div>`}
+
+function roadmap(){const t=tab("road",["User flow","Feature priorities"]),c=p=>MOSCOW.filter(x=>x.p==p).length;let b;
+ if(t=="User flow"){const n=(x,k)=>`<span class="n ${k?"k":""}">${x}</span>`,a='<span class="a" aria-hidden="true">&#8594;</span>';
+  b=`<div class="card"><p style="color:var(--muted)">How a person moves through the app.</p><div class="flow">${n("Open app")}${a}${n("Sign in or create account","k")}${a}${n("Dashboard","k")}</div><p></p><div class="grid g3"><div class="card"><h3>Employee</h3><div class="flow">${n("Dashboard")}${a}${n("Apply for leave")}${a}${n("Track status")}</div><p></p><div class="flow">${n("Profile")}${a}${n("Payslips and documents")}</div></div><div class="card"><h3>Manager / HR</h3><div class="flow">${n("Dashboard")}${a}${n("Approve or decline")}</div><p></p><div class="flow">${n("Performance review")}${a}${n("Goals and feedback")}</div><p></p><div class="flow">${n("Research insights")}${a}${n("Roadmap")}</div></div><div class="card"><h3>Everyone</h3><div class="flow">${n("Communication")}${a}${n("Announcements")}</div><p></p><div class="flow">${n("Help desk")}${a}${n("FAQ answer")}${a}${n("Ticket to HR")}</div><p></p><div class="flow">${n("Sign out")}${a}${n("Sign in")}</div></div></div><p style="color:var(--muted)">A wrong password returns the person to Sign in with an error message.</p></div>`}
+ else{const f=MOSCOW.filter(x=>S.filter=="All"||x.p==S.filter);
+  b=`<div class="grid g3">${kpi(c("Must"),"Must have (first release)")}${kpi(c("Should"),"Should have (next)","a")}${kpi(c("Could"),"Could have (later)","i")}</div><div class="tabs">${["All","Must","Should","Could"].map(x=>`<button class="${S.filter==x?"on":""}" data-act="filter" data-v="${x}">${x}</button>`).join("")}</div><div class="card scroll"><table><tr><th>Feature</th><th>Module</th><th>Priority</th></tr>${f.map(x=>`<tr><td>${x.f}</td><td>${x.m}</td><td><span class="tag ${x.p}">${x.p}</span></td></tr>`).join("")}</table></div>`}
+ return `<h1>Roadmap and user flow</h1>${tabs("road",["User flow","Feature priorities"])}${b}`}
+
+/* ---------- RENDER ---------- */
+const PAGES={"Dashboard":dashboard,"Employee profile":profile,"Performance review":performance,"Communication":comms,"Research insights":insights,"Roadmap and flow":roadmap};
+function render(){const a=$("#app"),y=window.scrollY;
+ if(!S.user){a.innerHTML=login();return}
+ const pg=ACCESS[S.user.role].includes(S.page)?S.page:"Dashboard";
+ a.innerHTML=`<nav aria-label="Main"><h2>HR Insight</h2><div class="who"><b>${esc(S.user.name)}</b><br>${S.user.role}</div>${ACCESS[S.user.role].map(p=>`<button class="${p==pg?"on":""}" data-act="go" data-v="${p}">${p}</button>`).join("")}<button data-act="out">Sign out</button></nav><main>${PAGES[pg]()}</main>`;
+ window.scrollTo(0,y)}
+
+/* ---------- EVENTS ---------- */
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.tagName=="INPUT"||b.tagName=="SELECT")return;const d=b.dataset,A=d.act;
+ if(A=="tab"){S.tab[d.k]=d.v;S.err=""}
+ else if(A=="go"){S.page=d.v;S.answer=null}
+ else if(A=="out"){S.user=null;S.err=""}
+ else if(A=="filter")S.filter=d.v;
+ else if(A=="login"){const r=S.users[v("u").trim().toLowerCase()];if(r&&r[0]==v("p")){S.user={name:r[1],role:r[2],emp:r[3]};S.page="Dashboard";S.err=""}else{S.err="Username or password is incorrect. Check both and try again."}}
+ else if(A=="register"){const u=v("ru").trim().toLowerCase(),p=v("r1");
+  if(!v("rn")||!u)S.err="Enter your name and a username.";else if(S.users[u])S.err="That username is taken. Choose another.";else if(p.length<8||p!=v("r2"))S.err="Passwords must match and be at least 8 characters.";else if(!$("#ra").checked)S.err="Accept the data-use statement to continue.";
+  else{S.users[u]=[p,v("rn"),v("rr"),"E104"];S.err="";S.tab.auth="Sign in";toast("Account created. Sign in to continue.")}}
+ else if(A=="req"){S.reqs[d.i].st=d.v;toast("Request "+d.v.toLowerCase()+".")}
+ else if(A=="mood"){S.mood=+d.v;toast("Thanks for sharing how you feel.")}
+ else if(A=="checkin")toast("Checked in at "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+".");
+ else if(A=="leave"){if(!v("ld").trim()){toast("Enter the dates first.");return}S.reqs.push({who:S.user.name,type:v("lt"),dates:v("ld"),st:"Pending"});toast("Request sent to your manager.")}
+ else if(A=="save")toast("Details saved.");
+ else if(A=="slip")toast("Sample payslip for "+d.v+" (demo only).");
+ else if(A=="review"){const s=[0,1,2,3,4].map(i=>+v("c"+i));S.reviews.push([v("rw"),v("rp"),(s.reduce((a,b)=>a+b,0)/5).toFixed(1),v("rf")||"-"]);toast("Review saved.")}
+ else if(A=="post"){if(!v("nh")||!v("nm")){toast("Add a headline and message.");return}S.news.unshift([v("nh"),v("nm"),S.user.name,"Today"]);toast("Published.")}
+ else if(A=="ask"){const q=v("q").toLowerCase(),k=Object.keys(FAQ).find(k=>q.includes(k));S.answer=k?"<b>Suggested answer</b><br>"+FAQ[k]:"No match found. Send this to HR and a person will reply."}
+ else if(A=="ticket"){if(!v("tt").trim()){toast("Describe the problem first.");return}toast("Ticket sent. HR replies within one working day.")}
+ render()});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.act=="goal"){S.goals[t.dataset.g]=+t.value;$("#gv"+t.dataset.i).textContent=t.value+"%";$("#gavg").textContent=Math.round(Object.values(S.goals).reduce((a,b)=>a+b,0)/3)}});
+document.addEventListener("change",e=>{if(e.target.dataset.act=="sel"){S.sel=e.target.value;render()}});
+document.addEventListener("keydown",e=>{if(e.key=="Enter"&&!S.user&&e.target.tagName=="INPUT"&&e.target.type!="checkbox"){const b=$("[data-act=login],[data-act=register]");b&&b.click()}});
+render();
+</script>
+</body>
+</html>
